@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ _('dashboard_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="bh-section-header">
+        <div class="bh-section-header__bar bh-section-header__bar--red"></div>
+        <div>
+            <h1>{{ _('dashboard_title') }}</h1>
+            <p class="mb-0" style="color: var(--bh-gray-600); font-size: 0.95rem;">
+                {{ _('welcome_back') }}, <strong>{{ current_user.full_name }}</strong>
+                <span class="bh-badge bh-badge--open ms-2" style="font-size: 0.65rem;">{{ _('role_teacher') }}</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="bh-stat-grid">
+        <div class="bh-stat bh-stat--blue">
+            <div class="bh-stat__number">{{ my_projects|length }}</div>
+            <div class="bh-stat__label">{{ _('stat_my_projects') }}</div>
+        </div>
+        <div class="bh-stat bh-stat--yellow">
+            <div class="bh-stat__number">{{ total_applications }}</div>
+            <div class="bh-stat__label">{{ _('stat_total_applications') }}</div>
+        </div>
+        <div class="bh-stat bh-stat--green">
+            <div class="bh-stat__number">{{ accepted_count }}</div>
+            <div class="bh-stat__label">{{ _('stat_accepted') }}</div>
+        </div>
+        <div class="bh-stat bh-stat--red">
+            <div class="bh-stat__number">{{ pending_count }}</div>
+            <div class="bh-stat__label">{{ _('stat_pending') }}</div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="bh-card h-100">
+                <div class="bh-card__accent bh-card__accent--yellow"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title">{{ _('quick_actions') }}</h3>
+                    <div class="d-grid gap-3 mt-3">
+                        <a href="{{ url_for('projects.create') }}" class="bh-btn bh-btn--primary" id="btn-create-project">
+                            <i class="bi bi-plus-circle"></i> {{ _('create_new_project') }}
+                        </a>
+                        <a href="{{ url_for('projects.list_projects') }}" class="bh-btn bh-btn--blue" id="btn-view-projects">
+                            <i class="bi bi-grid"></i> {{ _('view_all_projects') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Projects -->
+        <div class="col-lg-8">
+            <div class="bh-card">
+                <div class="bh-card__accent bh-card__accent--blue"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title mb-3">{{ _('stat_my_projects') }}</h3>
+                    {% if my_projects %}
+                    <div class="table-responsive">
+                        <table class="bh-table" id="teacher-projects-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ _('project_title_label') }}</th>
+                                    <th>{{ _('applications_count') }}</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project in my_projects %}
+                                <tr>
+                                    <td><strong>{{ project.title }}</strong></td>
+                                    <td>
+                                        <span class="bh-badge bh-badge--pending">
+                                            {{ project.pending_count }} {{ _('stat_pending') }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="bh-badge bh-badge--{{ project.status }}">
+                                            {{ _('status_' + project.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="{{ url_for('applications.manage_candidates', project_id=project.id) }}"
+                                               class="bh-btn bh-btn--blue bh-btn--sm">
+                                                <i class="bi bi-people"></i>
+                                            </a>
+                                            <a href="{{ url_for('projects.edit', project_id=project.id) }}"
+                                               class="bh-btn bh-btn--secondary bh-btn--sm">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="bh-empty">
+                        <div class="bh-empty__icon"><i class="bi bi-folder-plus"></i></div>
+                        <p>{{ _('no_projects_found') }}</p>
+                        <a href="{{ url_for('projects.create') }}" class="bh-btn bh-btn--primary">
+                            {{ _('create_new_project') }}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Applications -->
+    {% if recent_apps %}
+    <div class="mt-4">
+        <div class="bh-card">
+            <div class="bh-card__accent bh-card__accent--red"></div>
+            <div class="bh-card__body">
+                <h3 class="bh-card__title mb-3">{{ _('recent_applications') }}</h3>
+                <div class="table-responsive">
+                    <table class="bh-table">
+                        <thead>
+                            <tr>
+                                <th>{{ _('student_name') }}</th>
+                                <th>{{ _('project_title_label') }}</th>
+                                <th>Status</th>
+                                <th>{{ _('applied_on') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_apps %}
+                            <tr>
+                                <td>{{ app.student.full_name }}</td>
+                                <td>{{ app.project.title }}</td>
+                                <td>
+                                    <span class="bh-badge bh-badge--{{ app.status }}">
+                                        {{ _('status_' + app.status) }}
+                                    </span>
+                                </td>
+                                <td class="bh-card__meta">{{ app.created_at.strftime('%d/%m/%Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

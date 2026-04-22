@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ _('edit_project_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <a href="{{ url_for('projects.detail', project_id=project.id) }}" class="bh-btn bh-btn--secondary bh-btn--sm mb-4">
+                <i class="bi bi-arrow-left"></i> {{ _('btn_back') }}
+            </a>
+
+            <div class="bh-card">
+                <div class="bh-card__accent bh-card__accent--yellow"></div>
+                <div class="bh-card__body" style="padding: var(--space-xl);">
+                    <div class="bh-section-header" style="border-bottom-width: 3px;">
+                        <div class="bh-section-header__bar bh-section-header__bar--yellow"></div>
+                        <h1 style="font-size: 1.5rem;">{{ _('edit_project_title') }}</h1>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('projects.edit', project_id=project.id) }}" id="edit-project-form">
+                        {{ form.hidden_tag() }}
+
+                        <div class="bh-form-group">
+                            <label for="title">{{ _('project_title_label') }}</label>
+                            <input type="text" name="title" id="title" class="bh-input"
+                                   value="{{ form.title.data or project.title }}" required minlength="5" maxlength="200">
+                            {% for error in form.title.errors %}
+                            <span class="bh-form-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="bh-form-group">
+                            <label for="description">{{ _('project_desc_label') }}</label>
+                            <textarea name="description" id="description" class="bh-input"
+                                      required minlength="20" style="min-height: 200px;">{{ form.description.data or project.description }}</textarea>
+                            {% for error in form.description.errors %}
+                            <span class="bh-form-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="bh-form-group">
+                            <label for="max_students">{{ _('project_max_label') }}</label>
+                            <input type="number" name="max_students" id="max_students" class="bh-input"
+                                   value="{{ form.max_students.data or project.max_students }}" min="1" max="50" required
+                                   style="max-width: 200px;">
+                            {% for error in form.max_students.errors %}
+                            <span class="bh-form-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="bh-btn bh-btn--primary" id="btn-save">
+                                <i class="bi bi-check-circle"></i> {{ _('btn_save') }}
+                            </button>
+                            <a href="{{ url_for('projects.detail', project_id=project.id) }}" class="bh-btn bh-btn--secondary">
+                                {{ _('btn_cancel') }}
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ _('manage_candidates_title') }} — {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <a href="{{ url_for('projects.detail', project_id=project.id) }}" class="bh-btn bh-btn--secondary bh-btn--sm mb-4">
+        <i class="bi bi-arrow-left"></i> {{ _('btn_back') }}
+    </a>
+
+    <div class="bh-section-header">
+        <div class="bh-section-header__bar bh-section-header__bar--red"></div>
+        <div>
+            <h1>{{ _('manage_candidates_title') }}</h1>
+            <p class="mb-0" style="color: var(--bh-gray-600); font-size: 0.95rem;">{{ project.title }}</p>
+        </div>
+    </div>
+
+    {% if applications %}
+    <div class="row g-4">
+        {% for app in applications %}
+        <div class="col-lg-6">
+            <div class="bh-card h-100 fade-in-up">
+                {% if app.status == 'accepted' %}
+                <div class="bh-card__accent" style="background: var(--status-accepted);"></div>
+                {% elif app.status == 'rejected' %}
+                <div class="bh-card__accent" style="background: var(--status-rejected);"></div>
+                {% else %}
+                <div class="bh-card__accent bh-card__accent--yellow"></div>
+                {% endif %}
+                <div class="bh-card__body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="bh-card__title mb-1">
+                                <i class="bi bi-person-circle"></i> {{ app.student.full_name }}
+                            </h3>
+                            <span class="bh-card__meta">{{ app.student.email }}</span>
+                        </div>
+                        <span class="bh-badge bh-badge--{{ app.status }}">
+                            {{ _('status_' + app.status) }}
+                        </span>
+                    </div>
+
+                    <p class="bh-card__meta mb-2">
+                        <i class="bi bi-calendar"></i> {{ _('applied_on') }}: {{ app.created_at.strftime('%d/%m/%Y %H:%M') }}
+                    </p>
+
+                    <div class="bh-motivation">{{ app.motivation }}</div>
+
+                    {% if app.status == 'pending' %}
+                    <div class="d-flex gap-2 mt-3">
+                        <form method="POST" action="{{ url_for('applications.accept', app_id=app.id) }}" style="flex: 1;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="bh-btn bh-btn--success w-100" id="btn-accept-{{ app.id }}">
+                                <i class="bi bi-check-lg"></i> {{ _('btn_accept') }}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('applications.reject', app_id=app.id) }}" style="flex: 1;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="bh-btn bh-btn--danger w-100" id="btn-reject-{{ app.id }}">
+                                <i class="bi bi-x-lg"></i> {{ _('btn_reject') }}
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bh-empty">
+        <div class="bh-empty__icon"><i class="bi bi-people"></i></div>
+        <p>{{ _('no_applications') }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

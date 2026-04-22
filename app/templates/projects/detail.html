@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<!-- Project Header -->
+<div class="bh-detail-header">
+    <div class="container">
+        <a href="{{ url_for('projects.list_projects') }}" class="bh-btn bh-btn--outline bh-btn--sm mb-3" style="border-width: 2px;">
+            <i class="bi bi-arrow-left"></i> {{ _('btn_back') }}
+        </a>
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ project.title }}</h1>
+                <div class="d-flex align-items-center gap-3 flex-wrap" style="opacity: 0.85;">
+                    <span><i class="bi bi-person"></i> {{ _('posted_by') }}: <strong>{{ project.teacher.full_name }}</strong></span>
+                    <span><i class="bi bi-calendar"></i> {{ project.created_at.strftime('%d/%m/%Y') }}</span>
+                </div>
+            </div>
+            <span class="bh-badge bh-badge--{{ project.status }}" style="font-size: 0.85rem; padding: 6px 16px;">
+                {{ _('status_' + project.status) }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Project Details -->
+        <div class="col-lg-8">
+            <div class="bh-card">
+                <div class="bh-card__accent bh-card__accent--blue"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title mb-3">{{ _('project_desc_label') }}</h3>
+                    <div style="white-space: pre-line; line-height: 1.8; color: var(--bh-gray-800);">{{ project.description }}</div>
+                </div>
+            </div>
+
+            <!-- Application Form (Student only, open projects) -->
+            {% if current_user.is_authenticated and current_user.is_student and project.status == 'open' and not project.is_full %}
+                {% if already_applied %}
+                <div class="bh-card mt-4">
+                    <div class="bh-card__accent bh-card__accent--yellow"></div>
+                    <div class="bh-card__body text-center py-4">
+                        <i class="bi bi-check-circle" style="font-size: 2rem; color: var(--status-accepted);"></i>
+                        <p class="mt-2 mb-0" style="font-weight: 600;">{{ _('already_applied') }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="bh-card mt-4">
+                    <div class="bh-card__accent bh-card__accent--red"></div>
+                    <div class="bh-card__body">
+                        <h3 class="bh-card__title mb-3">{{ _('apply_title') }}</h3>
+                        <form method="POST" action="{{ url_for('applications.apply', project_id=project.id) }}" id="apply-form">
+                            {{ form.hidden_tag() }}
+                            <div class="bh-form-group">
+                                <label for="motivation">{{ _('motivation_label') }}</label>
+                                <textarea name="motivation" id="motivation" class="bh-input"
+                                          placeholder="{{ _('motivation_placeholder') }}"
+                                          required minlength="50"></textarea>
+                                <div id="char-counter" style="text-align: right; font-size: 0.8rem; margin-top: 4px; color: var(--bh-gray-400);">0 / 3000</div>
+                            </div>
+                            <button type="submit" class="bh-btn bh-btn--primary" id="btn-submit-application">
+                                <i class="bi bi-send"></i> {{ _('btn_submit_application') }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Info Card -->
+            <div class="bh-card mb-4">
+                <div class="bh-card__accent bh-card__accent--yellow"></div>
+                <div class="bh-card__body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span style="font-weight: 600; text-transform: uppercase; font-size: 0.82rem; letter-spacing: 0.05em;">
+                            {{ _('max_students') }}
+                        </span>
+                        <span style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--bh-blue);">
+                            {{ project.max_students }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span style="font-weight: 600; text-transform: uppercase; font-size: 0.82rem; letter-spacing: 0.05em;">
+                            {{ _('stat_accepted') }}
+                        </span>
+                        <span style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--status-accepted);">
+                            {{ project.accepted_count }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span style="font-weight: 600; text-transform: uppercase; font-size: 0.82rem; letter-spacing: 0.05em;">
+                            {{ _('spots_remaining') }}
+                        </span>
+                        <span style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--bh-red);">
+                            {{ project.max_students - project.accepted_count }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span style="font-weight: 600; text-transform: uppercase; font-size: 0.82rem; letter-spacing: 0.05em;">
+                            {{ _('applications_count') }}
+                        </span>
+                        <span style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--bh-yellow);">
+                            {{ project.applications.count() }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher Actions -->
+            {% if current_user.is_authenticated and current_user.is_teacher and project.teacher_id == current_user.id %}
+            <div class="bh-card">
+                <div class="bh-card__accent bh-card__accent--red"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title mb-3">Actions</h3>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('applications.manage_candidates', project_id=project.id) }}"
+                           class="bh-btn bh-btn--blue" id="btn-manage-candidates">
+                            <i class="bi bi-people"></i> {{ _('view_candidates') }}
+                        </a>
+                        <a href="{{ url_for('projects.edit', project_id=project.id) }}"
+                           class="bh-btn bh-btn--secondary" id="btn-edit-project">
+                            <i class="bi bi-pencil"></i> {{ _('btn_edit') }}
+                        </a>
+                        {% if project.status == 'open' %}
+                        <form method="POST" action="{{ url_for('projects.close', project_id=project.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="bh-btn bh-btn--secondary w-100" id="btn-close-project">
+                                <i class="bi bi-lock"></i> {{ _('btn_close_project') }}
+                            </button>
+                        </form>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('projects.delete', project_id=project.id) }}"
+                              data-confirm="{{ _('confirm_delete') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="bh-btn bh-btn--danger w-100" id="btn-delete-project">
+                                <i class="bi bi-trash"></i> {{ _('btn_delete') }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ _('projects_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="bh-section-header">
+        <div class="bh-section-header__bar bh-section-header__bar--blue"></div>
+        <h1>{{ _('projects_title') }}</h1>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <form method="GET" action="{{ url_for('projects.list_projects') }}" class="bh-search-bar" id="search-form">
+        <input type="text" name="search" class="bh-input"
+               placeholder="{{ _('search_placeholder') }}"
+               value="{{ search }}" id="search-input">
+        <select name="status" class="bh-input" id="status-filter">
+            <option value="">{{ _('filter_all') }}</option>
+            <option value="open" {% if status_filter == 'open' %}selected{% endif %}>{{ _('filter_open') }}</option>
+            <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>{{ _('filter_closed') }}</option>
+            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>{{ _('filter_completed') }}</option>
+        </select>
+        <button type="submit" class="bh-btn bh-btn--primary" id="btn-search">
+            <i class="bi bi-search"></i> {{ _('btn_search') }}
+        </button>
+    </form>
+
+    <!-- Project Cards -->
+    {% if projects %}
+    <div class="row g-4">
+        {% for project in projects %}
+        <div class="col-md-6 col-lg-4">
+            <div class="bh-card h-100 fade-in-up">
+                {% set colors = ['red', 'yellow', 'blue'] %}
+                <div class="bh-card__accent bh-card__accent--{{ colors[loop.index0 % 3] }}"></div>
+                <div class="bh-card__body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h3 class="bh-card__title mb-0" style="flex: 1;">{{ project.title }}</h3>
+                        <span class="bh-badge bh-badge--{{ project.status }} ms-2">
+                            {{ _('status_' + project.status) }}
+                        </span>
+                    </div>
+                    <p class="bh-card__text">
+                        {{ project.description[:150] }}{% if project.description|length > 150 %}...{% endif %}
+                    </p>
+                    <div class="d-flex gap-2 mt-2 flex-wrap">
+                        <span class="bh-card__meta">
+                            <i class="bi bi-people"></i> {{ project.max_students }} {{ _('max_students') }}
+                        </span>
+                        <span class="bh-card__meta">
+                            <i class="bi bi-person-check"></i> {{ project.accepted_count }}/{{ project.max_students }}
+                        </span>
+                    </div>
+                </div>
+                <div class="bh-card__footer">
+                    <span class="bh-card__meta">
+                        <i class="bi bi-person"></i> {{ project.teacher.full_name }}
+                    </span>
+                    <a href="{{ url_for('projects.detail', project_id=project.id) }}"
+                       class="bh-btn bh-btn--blue bh-btn--sm">
+                        {{ _('btn_view') }} <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="bh-pagination" id="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('projects.list_projects', page=pagination.prev_num, search=search, status=status_filter) }}">
+            &laquo; {{ _('pagination_prev') }}
+        </a>
+        {% else %}
+        <span class="disabled">&laquo; {{ _('pagination_prev') }}</span>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == pagination.page %}
+                <span class="active">{{ page_num }}</span>
+                {% else %}
+                <a href="{{ url_for('projects.list_projects', page=page_num, search=search, status=status_filter) }}">
+                    {{ page_num }}
+                </a>
+                {% endif %}
+            {% else %}
+            <span>…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('projects.list_projects', page=pagination.next_num, search=search, status=status_filter) }}">
+            {{ _('pagination_next') }} &raquo;
+        </a>
+        {% else %}
+        <span class="disabled">{{ _('pagination_next') }} &raquo;</span>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="bh-empty">
+        <div class="bh-empty__icon"><i class="bi bi-folder2-open"></i></div>
+        <p>{{ _('no_projects_found') }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

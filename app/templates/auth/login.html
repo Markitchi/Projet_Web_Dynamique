@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ _('login_title') }}{% endblock %}
+
+{% block content %}
+<div class="bh-auth-wrapper">
+    <div class="bh-auth-card">
+        <div class="bh-auth-card__header">
+            <div class="geo-dots mb-2" style="justify-content: center;">
+                <span class="geo-circle geo-circle--red"></span>
+                <span class="geo-circle geo-circle--yellow"></span>
+                <span class="geo-circle geo-circle--blue"></span>
+            </div>
+            <h2>{{ _('login_title') }}</h2>
+        </div>
+        <div class="bh-auth-card__body">
+            <form method="POST" action="{{ url_for('auth.login') }}" id="login-form">
+                {{ form.hidden_tag() }}
+
+                <div class="bh-form-group">
+                    <label for="email">{{ _('email_label') }}</label>
+                    <input type="email" name="email" id="email" class="bh-input"
+                           value="{{ form.email.data or '' }}" required
+                           placeholder="exemple@univ-douala.cm">
+                    {% for error in form.email.errors %}
+                    <span class="bh-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="bh-form-group">
+                    <label for="password">{{ _('password_label') }}</label>
+                    <input type="password" name="password" id="password" class="bh-input"
+                           required placeholder="••••••••">
+                    {% for error in form.password.errors %}
+                    <span class="bh-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="bh-btn bh-btn--primary w-100" id="btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    {{ _('btn_login') }}
+                </button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="mb-0" style="font-size: 0.9rem;">
+                    {{ _('no_account') }}
+                    <a href="{{ url_for('auth.register') }}" style="color: var(--bh-red); font-weight: 600;">
+                        {{ _('btn_register') }}
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

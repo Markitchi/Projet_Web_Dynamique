@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ _('hero_title') }}{% endblock %}
+
+{% block content %}
+<!-- ===== HERO ===== -->
+<section class="bh-hero" id="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1>{{ _('hero_title') }}</h1>
+                <p>{{ _('hero_subtitle') }}</p>
+                <div class="d-flex gap-3 mt-4 flex-wrap">
+                    <a href="{{ url_for('projects.list_projects') }}" class="bh-btn bh-btn--primary" id="hero-cta">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                        {{ _('hero_cta') }}
+                    </a>
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="bh-btn bh-btn--outline" id="hero-register">
+                        <i class="bi bi-person-plus"></i>
+                        {{ _('hero_register') }}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-flex justify-content-center align-items-center">
+                <!-- Bauhaus Geometric Art -->
+                <div style="position: relative; width: 280px; height: 280px;">
+                    <div style="position: absolute; top: 0; left: 50px; width: 140px; height: 140px; background: var(--bh-red); opacity: 0.9;"></div>
+                    <div style="position: absolute; top: 60px; left: 0; width: 120px; height: 120px; border-radius: 50%; background: var(--bh-yellow); opacity: 0.85;"></div>
+                    <div style="position: absolute; bottom: 0; right: 0; width: 160px; height: 100px; background: var(--bh-blue-light); opacity: 0.9;"></div>
+                    <div style="position: absolute; bottom: 40px; left: 80px; width: 80px; height: 80px; border: 6px solid var(--bh-white); opacity: 0.6; transform: rotate(45deg);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="bh-features" id="features">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="d-flex justify-content-center gap-2 mb-3">
+                <span class="geo-circle geo-circle--red"></span>
+                <span class="geo-circle geo-circle--yellow"></span>
+                <span class="geo-circle geo-circle--blue"></span>
+            </div>
+            <h2 style="font-family: var(--font-display); font-weight: 800;">
+                {% if current_lang == 'fr' %}Comment ça marche{% else %}How It Works{% endif %}
+            </h2>
+        </div>
+        <div class="bh-features__grid">
+            <div class="bh-card fade-in-up">
+                <div class="bh-card__accent bh-card__accent--red"></div>
+                <div class="bh-feature">
+                    <div class="bh-feature__icon bh-feature__icon--red">
+                        <i class="bi bi-file-earmark-plus"></i>
+                    </div>
+                    <h3>{{ _('feature_submit_title') }}</h3>
+                    <p>{{ _('feature_submit_desc') }}</p>
+                </div>
+            </div>
+            <div class="bh-card fade-in-up">
+                <div class="bh-card__accent bh-card__accent--yellow"></div>
+                <div class="bh-feature">
+                    <div class="bh-feature__icon bh-feature__icon--yellow">
+                        <i class="bi bi-send"></i>
+                    </div>
+                    <h3>{{ _('feature_apply_title') }}</h3>
+                    <p>{{ _('feature_apply_desc') }}</p>
+                </div>
+            </div>
+            <div class="bh-card fade-in-up">
+                <div class="bh-card__accent bh-card__accent--blue"></div>
+                <div class="bh-feature">
+                    <div class="bh-feature__icon bh-feature__icon--blue">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <h3>{{ _('feature_manage_title') }}</h3>
+                    <p>{{ _('feature_manage_desc') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURED PROJECTS ===== -->
+{% if featured_projects %}
+<section class="py-5" id="featured-projects">
+    <div class="container">
+        <div class="bh-section-header">
+            <div class="bh-section-header__bar bh-section-header__bar--blue"></div>
+            <h2>{{ _('projects_title') }}</h2>
+        </div>
+        <div class="row g-4">
+            {% for project in featured_projects %}
+            <div class="col-md-6 col-lg-4">
+                <div class="bh-card h-100">
+                    {% set colors = ['red', 'yellow', 'blue'] %}
+                    <div class="bh-card__accent bh-card__accent--{{ colors[loop.index0 % 3] }}"></div>
+                    <div class="bh-card__body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h3 class="bh-card__title mb-0">{{ project.title }}</h3>
+                            <span class="bh-badge bh-badge--open">{{ _('status_open') }}</span>
+                        </div>
+                        <p class="bh-card__text">{{ project.description[:120] }}{% if project.description|length > 120 %}...{% endif %}</p>
+                    </div>
+                    <div class="bh-card__footer">
+                        <span class="bh-card__meta">
+                            <i class="bi bi-person"></i> {{ project.teacher.full_name }}
+                        </span>
+                        <a href="{{ url_for('projects.detail', project_id=project.id) }}" class="bh-btn bh-btn--blue bh-btn--sm">
+                            {{ _('btn_view') }} <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('projects.list_projects') }}" class="bh-btn bh-btn--secondary">
+                {{ _('view_all_projects') }} <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ _('admin_users_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <a href="{{ url_for('admin.admin_dashboard') }}" class="bh-btn bh-btn--secondary bh-btn--sm mb-4">
+        <i class="bi bi-arrow-left"></i> {{ _('btn_back') }}
+    </a>
+
+    <div class="bh-section-header">
+        <div class="bh-section-header__bar bh-section-header__bar--blue"></div>
+        <h1><i class="bi bi-people"></i> {{ _('admin_users_title') }}</h1>
+    </div>
+
+    <!-- Search & Filter -->
+    <form method="GET" action="{{ url_for('admin.users_list') }}" class="bh-search-bar" id="user-search-form">
+        <input type="text" name="search" class="bh-input"
+               placeholder="{{ _('search_placeholder') }}"
+               value="{{ search }}" id="user-search-input">
+        <select name="role" class="bh-input" id="role-filter">
+            <option value="">{{ _('filter_all') }}</option>
+            <option value="student" {% if role_filter == 'student' %}selected{% endif %}>{{ _('role_student') }}</option>
+            <option value="teacher" {% if role_filter == 'teacher' %}selected{% endif %}>{{ _('role_teacher') }}</option>
+            <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>{{ _('role_admin') }}</option>
+        </select>
+        <button type="submit" class="bh-btn bh-btn--primary" id="btn-user-search">
+            <i class="bi bi-search"></i> {{ _('btn_search') }}
+        </button>
+    </form>
+
+    <!-- Users Table -->
+    {% if users %}
+    <div class="bh-card">
+        <div class="bh-card__accent bh-card__accent--blue"></div>
+        <div class="bh-card__body p-0">
+            <div class="table-responsive">
+                <table class="bh-table mb-0" id="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>{{ _('first_name_label') }} {{ _('last_name_label') }}</th>
+                            <th>{{ _('user_email') }}</th>
+                            <th>{{ _('user_role') }}</th>
+                            <th>{{ _('account_status') }}</th>
+                            <th>{{ _('user_created') }}</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr {% if not user.is_active %}style="opacity: 0.5;"{% endif %}>
+                            <td><strong>#{{ user.id }}</strong></td>
+                            <td>
+                                <strong>{{ user.full_name }}</strong>
+                                {% if user.id == current_user.id %}
+                                <span style="color: var(--bh-yellow); font-size: 0.75rem; font-weight: 700;">(vous)</span>
+                                {% endif %}
+                            </td>
+                            <td class="bh-card__meta">{{ user.email }}</td>
+                            <td>
+                                {% if user.role == 'teacher' %}
+                                <span class="bh-badge bh-badge--open">{{ _('role_teacher') }}</span>
+                                {% elif user.role == 'admin' %}
+                                <span class="bh-badge bh-badge--closed">{{ _('role_admin') }}</span>
+                                {% else %}
+                                <span class="bh-badge bh-badge--completed">{{ _('role_student') }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                <span class="bh-badge bh-badge--accepted">{{ _('status_active') }}</span>
+                                {% else %}
+                                <span class="bh-badge bh-badge--rejected">{{ _('status_inactive') }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="bh-card__meta">{{ user.created_at.strftime('%d/%m/%Y') }}</td>
+                            <td>
+                                {% if user.id != current_user.id %}
+                                <div class="d-flex gap-2 align-items-center flex-wrap">
+                                    <!-- Change Role -->
+                                    <form method="POST" action="{{ url_for('admin.change_role', user_id=user.id) }}"
+                                          class="d-flex gap-1 align-items-center">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <select name="role" class="bh-input" style="padding: 4px 8px; font-size: 0.78rem; min-width: 100px;">
+                                            <option value="student" {% if user.role == 'student' %}selected{% endif %}>{{ _('role_student') }}</option>
+                                            <option value="teacher" {% if user.role == 'teacher' %}selected{% endif %}>{{ _('role_teacher') }}</option>
+                                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>{{ _('role_admin') }}</option>
+                                        </select>
+                                        <button type="submit" class="bh-btn bh-btn--blue bh-btn--sm" title="{{ _('btn_change_role') }}">
+                                            <i class="bi bi-arrow-repeat"></i>
+                                        </button>
+                                    </form>
+                                    <!-- Toggle Active -->
+                                    <form method="POST" action="{{ url_for('admin.toggle_active', user_id=user.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        {% if user.is_active %}
+                                        <button type="submit" class="bh-btn bh-btn--danger bh-btn--sm" title="{{ _('btn_deactivate') }}">
+                                            <i class="bi bi-person-x"></i>
+                                        </button>
+                                        {% else %}
+                                        <button type="submit" class="bh-btn bh-btn--success bh-btn--sm" title="{{ _('btn_activate') }}">
+                                            <i class="bi bi-person-check"></i>
+                                        </button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span style="color: var(--bh-gray-400); font-size: 0.8rem;">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="bh-pagination" id="users-pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('admin.users_list', page=pagination.prev_num, search=search, role=role_filter) }}">
+            &laquo; {{ _('pagination_prev') }}
+        </a>
+        {% else %}
+        <span class="disabled">&laquo; {{ _('pagination_prev') }}</span>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == pagination.page %}
+                <span class="active">{{ page_num }}</span>
+                {% else %}
+                <a href="{{ url_for('admin.users_list', page=page_num, search=search, role=role_filter) }}">
+                    {{ page_num }}
+                </a>
+                {% endif %}
+            {% else %}
+            <span>…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('admin.users_list', page=pagination.next_num, search=search, role=role_filter) }}">
+            {{ _('pagination_next') }} &raquo;
+        </a>
+        {% else %}
+        <span class="disabled">{{ _('pagination_next') }} &raquo;</span>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="bh-empty">
+        <div class="bh-empty__icon"><i class="bi bi-people"></i></div>
+        <p>{{ _('no_projects_found') }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

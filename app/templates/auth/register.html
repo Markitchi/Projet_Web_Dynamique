@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ _('register_title') }}{% endblock %}
+
+{% block content %}
+<div class="bh-auth-wrapper">
+    <div class="bh-auth-card" style="max-width: 520px;">
+        <div class="bh-auth-card__header">
+            <div class="geo-dots mb-2" style="justify-content: center;">
+                <span class="geo-circle geo-circle--red"></span>
+                <span class="geo-circle geo-circle--yellow"></span>
+                <span class="geo-circle geo-circle--blue"></span>
+            </div>
+            <h2>{{ _('register_title') }}</h2>
+        </div>
+        <div class="bh-auth-card__body">
+            <form method="POST" action="{{ url_for('auth.register') }}" id="register-form">
+                {{ form.hidden_tag() }}
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="bh-form-group">
+                            <label for="first_name">{{ _('first_name_label') }}</label>
+                            <input type="text" name="first_name" id="first_name" class="bh-input"
+                                   value="{{ form.first_name.data or '' }}" required>
+                            {% for error in form.first_name.errors %}
+                            <span class="bh-form-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="bh-form-group">
+                            <label for="last_name">{{ _('last_name_label') }}</label>
+                            <input type="text" name="last_name" id="last_name" class="bh-input"
+                                   value="{{ form.last_name.data or '' }}" required>
+                            {% for error in form.last_name.errors %}
+                            <span class="bh-form-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bh-form-group">
+                    <label for="email">{{ _('email_label') }}</label>
+                    <input type="email" name="email" id="email" class="bh-input"
+                           value="{{ form.email.data or '' }}" required
+                           placeholder="exemple@univ-douala.cm">
+                    {% for error in form.email.errors %}
+                    <span class="bh-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="bh-form-group">
+                    <label for="role">{{ _('role_label') }}</label>
+                    <select name="role" id="role" class="bh-input" required>
+                        <option value="student" {% if form.role.data == 'student' %}selected{% endif %}>
+                            {{ _('role_student') }}
+                        </option>
+                        <option value="teacher" {% if form.role.data == 'teacher' %}selected{% endif %}>
+                            {{ _('role_teacher') }}
+                        </option>
+                    </select>
+                    {% for error in form.role.errors %}
+                    <span class="bh-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="bh-form-group">
+                    <label for="password">{{ _('password_label') }}</label>
+                    <input type="password" name="password" id="password" class="bh-input"
+                           required placeholder="Min. 6 caractères">
+                    {% for error in form.password.errors %}
+                    <span class="bh-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="bh-form-group">
+                    <label for="confirm_password">{{ _('confirm_password_label') }}</label>
+                    <input type="password" name="confirm_password" id="confirm_password" class="bh-input"
+                           required>
+                    {% for error in form.confirm_password.errors %}
+                    <span class="bh-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="bh-btn bh-btn--primary w-100" id="btn-register">
+                    <i class="bi bi-person-plus"></i>
+                    {{ _('btn_register') }}
+                </button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="mb-0" style="font-size: 0.9rem;">
+                    {{ _('have_account') }}
+                    <a href="{{ url_for('auth.login') }}" style="color: var(--bh-red); font-weight: 600;">
+                        {{ _('btn_login') }}
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

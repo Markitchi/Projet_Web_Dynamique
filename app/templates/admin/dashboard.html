@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ _('admin_dashboard_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="bh-section-header">
+        <div class="bh-section-header__bar bh-section-header__bar--red"></div>
+        <div>
+            <h1><i class="bi bi-shield-lock"></i> {{ _('admin_dashboard_title') }}</h1>
+            <p class="mb-0" style="color: var(--bh-gray-600); font-size: 0.95rem;">
+                {{ _('welcome_back') }}, <strong>{{ current_user.full_name }}</strong>
+                <span class="bh-badge bh-badge--closed ms-2" style="font-size: 0.65rem;">{{ _('role_admin') }}</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Platform Overview Stats -->
+    <div class="bh-stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+        <div class="bh-stat bh-stat--blue">
+            <div class="bh-stat__number">{{ total_users }}</div>
+            <div class="bh-stat__label">{{ _('stat_total_users') }}</div>
+        </div>
+        <div class="bh-stat bh-stat--yellow">
+            <div class="bh-stat__number">{{ total_teachers }}</div>
+            <div class="bh-stat__label">{{ _('stat_teachers') }}</div>
+        </div>
+        <div class="bh-stat bh-stat--green">
+            <div class="bh-stat__number">{{ total_students }}</div>
+            <div class="bh-stat__label">{{ _('stat_students') }}</div>
+        </div>
+        <div class="bh-stat bh-stat--red">
+            <div class="bh-stat__number">{{ total_projects }}</div>
+            <div class="bh-stat__label">{{ _('stat_total_projects') }}</div>
+        </div>
+        <div class="bh-stat bh-stat--blue">
+            <div class="bh-stat__number">{{ total_applications }}</div>
+            <div class="bh-stat__label">{{ _('stat_total_applications_all') }}</div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="bh-card h-100">
+                <div class="bh-card__accent bh-card__accent--red"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title">{{ _('quick_actions') }}</h3>
+                    <div class="d-grid gap-3 mt-3">
+                        <a href="{{ url_for('admin.users_list') }}" class="bh-btn bh-btn--primary" id="btn-admin-users">
+                            <i class="bi bi-people"></i> {{ _('admin_view_users') }}
+                        </a>
+                        <a href="{{ url_for('admin.projects_list') }}" class="bh-btn bh-btn--blue" id="btn-admin-projects">
+                            <i class="bi bi-grid"></i> {{ _('admin_view_projects') }}
+                        </a>
+                        <a href="{{ url_for('projects.list_projects') }}" class="bh-btn bh-btn--secondary" id="btn-public-projects">
+                            <i class="bi bi-globe"></i> {{ _('view_all_projects') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Distribution -->
+        <div class="col-lg-4">
+            <div class="bh-card h-100">
+                <div class="bh-card__accent bh-card__accent--blue"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title">{{ _('stat_total_projects') }}</h3>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid var(--bh-gray-200);">
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="width: 12px; height: 12px; background: var(--status-open); display: inline-block; border: 1px solid var(--bh-black);"></span>
+                                {{ _('filter_open') }}
+                            </span>
+                            <strong style="font-family: var(--font-display); font-size: 1.3rem;">{{ open_projects }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid var(--bh-gray-200);">
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="width: 12px; height: 12px; background: var(--status-closed); display: inline-block; border: 1px solid var(--bh-black);"></span>
+                                {{ _('filter_closed') }}
+                            </span>
+                            <strong style="font-family: var(--font-display); font-size: 1.3rem;">{{ closed_projects }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="width: 12px; height: 12px; background: var(--status-completed); display: inline-block; border: 1px solid var(--bh-black);"></span>
+                                {{ _('filter_completed') }}
+                            </span>
+                            <strong style="font-family: var(--font-display); font-size: 1.3rem;">{{ completed_projects }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Distribution -->
+        <div class="col-lg-4">
+            <div class="bh-card h-100">
+                <div class="bh-card__accent bh-card__accent--yellow"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title">{{ _('stat_total_applications_all') }}</h3>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid var(--bh-gray-200);">
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="width: 12px; height: 12px; background: var(--status-pending); display: inline-block; border: 1px solid var(--bh-black);"></span>
+                                {{ _('stat_pending') }}
+                            </span>
+                            <strong style="font-family: var(--font-display); font-size: 1.3rem;">{{ pending_apps }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid var(--bh-gray-200);">
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="width: 12px; height: 12px; background: var(--status-accepted); display: inline-block; border: 1px solid var(--bh-black);"></span>
+                                {{ _('stat_accepted') }}
+                            </span>
+                            <strong style="font-family: var(--font-display); font-size: 1.3rem;">{{ accepted_apps }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="width: 12px; height: 12px; background: var(--status-rejected); display: inline-block; border: 1px solid var(--bh-black);"></span>
+                                {{ _('stat_rejected') }}
+                            </span>
+                            <strong style="font-family: var(--font-display); font-size: 1.3rem;">{{ rejected_apps }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row g-4 mt-2">
+        <!-- Recent Users -->
+        <div class="col-lg-6">
+            <div class="bh-card">
+                <div class="bh-card__accent bh-card__accent--blue"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title mb-3">
+                        <i class="bi bi-people"></i>
+                        {% if current_lang == 'fr' %}Utilisateurs récents{% else %}Recent Users{% endif %}
+                    </h3>
+                    <div class="table-responsive">
+                        <table class="bh-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ _('first_name_label') }}</th>
+                                    <th>{{ _('user_email') }}</th>
+                                    <th>{{ _('user_role') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in recent_users %}
+                                <tr>
+                                    <td><strong>{{ user.full_name }}</strong></td>
+                                    <td class="bh-card__meta">{{ user.email }}</td>
+                                    <td>
+                                        {% if user.role == 'teacher' %}
+                                        <span class="bh-badge bh-badge--open">{{ _('role_teacher') }}</span>
+                                        {% elif user.role == 'admin' %}
+                                        <span class="bh-badge bh-badge--closed">{{ _('role_admin') }}</span>
+                                        {% else %}
+                                        <span class="bh-badge bh-badge--completed">{{ _('role_student') }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="col-lg-6">
+            <div class="bh-card">
+                <div class="bh-card__accent bh-card__accent--red"></div>
+                <div class="bh-card__body">
+                    <h3 class="bh-card__title mb-3">
+                        <i class="bi bi-file-earmark-text"></i> {{ _('recent_applications') }}
+                    </h3>
+                    {% if recent_apps %}
+                    <div class="table-responsive">
+                        <table class="bh-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ _('student_name') }}</th>
+                                    <th>{{ _('project_title_label') }}</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in recent_apps %}
+                                <tr>
+                                    <td>{{ app.student.full_name }}</td>
+                                    <td>{{ app.project.title[:30] }}{% if app.project.title|length > 30 %}...{% endif %}</td>
+                                    <td>
+                                        <span class="bh-badge bh-badge--{{ app.status }}">
+                                            {{ _('status_' + app.status) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center" style="color: var(--bh-gray-400);">{{ _('no_applications') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
